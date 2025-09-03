@@ -1,0 +1,60 @@
+cmake_minimum_required(VERSION 3.28)
+project(MultiTargetBuilder)
+
+# Optional: Provide build control via command-line
+option(BUILD_CONTROL "Build control.cpp" ON)
+option(BUILD_GRID "Build grid.cpp" ON)
+option(BUILD_DEFAULTS "Build defaults.cpp" ON)
+option(BUILD_DOC "Build doc.cpp" ON)
+option(BUILD_EDITOR "Build editor.cpp" ON)
+
+# Optional: Provide path to JSON config
+set(CONFIG_JSON_PATH "" CACHE STRING "Path to JSON configuration")
+
+# Function to create a simple executable from one file
+function(add_program name)
+    add_executable(${name} ${name}.cpp)
+endfunction()
+
+# If JSON config is provided, parse it
+if(EXISTS "${CONFIG_JSON_PATH}")
+    file(READ "${CONFIG_JSON_PATH}" json_text)
+    string(JSON build_control GET "${json_text}" control)
+    string(JSON build_grid GET "${json_text}" grid)
+    string(JSON build_defaults GET "${json_text}" defaults)
+    string(JSON build_doc GET "${json_text}" doc)
+    string(JSON build_editor GET "${json_text}" editor)
+
+    if(NOT "${build_control}" STREQUAL "false")
+        add_program(control)
+    endif()
+    if(NOT "${build_grid}" STREQUAL "false")
+        add_program(grid)
+    endif()
+    if(NOT "${build_defaults}" STREQUAL "false")
+        add_program(defaults)
+    endif()
+    if(NOT "${build_doc}" STREQUAL "false")
+        add_program(doc)
+    endif()
+    if(NOT "${build_editor}" STREQUAL "false")
+        add_program(editor)
+    endif()
+
+else()  # Use command-line flags
+    if(BUILD_CONTROL)
+        add_program(control)
+    endif()
+    if(BUILD_GRID)
+        add_program(grid)
+    endif()
+    if(BUILD_DEFAULTS)
+        add_program(defaults)
+    endif()
+    if(BUILD_DOC)
+        add_program(doc)
+    endif()
+    if(BUILD_EDITOR)
+        add_program(editor)
+    endif()
+endif()
